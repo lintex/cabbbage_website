@@ -1,18 +1,26 @@
-/coverage
-/src/client/shared.ts
-/src/node/shared.ts
-*.log
-*.tgz
-.DS_Store
-.idea
-.temp
-.vite_opt_cache
-.vscode
+# 依赖与构建产物
+node_modules
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/.vitepress/.temp
 dist
 cache
 temp
+
+# 部署与本地工具
+.wrangler
+.workbuddy
+.vscode
+.idea
+coverage
+
+# 日志与临时文件
+*.log
+*.tgz
+.DS_Store
+.temp
+.vite_opt_cache
 examples-temp
-node_modules
 pnpm-global
 TODOs.md
 *.timestamp-*.mjs

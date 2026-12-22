@@ -7,7 +7,8 @@
     --vp-c-brand-2: rgb(11, 80, 11);
     /* brand 未点击时的颜色 */
     --vp-c-brand-3: rgb(22, 124, 22);
-
+    /* 品牌浅色底（自定义容器、行内代码等） */
+    --vp-c-brand-soft: rgba(22, 124, 22, 0.14);
 
     /* 标题 */
     --vp-home-hero-name-color: transparent;
@@ -16,4 +17,12 @@
     /* 图标背景 */
     --vp-home-hero-image-background-image: linear-gradient(135deg, #d8f997 10%, rgb(7, 122, 7) 100%);
     --vp-home-hero-image-filter: blur(150px);
+}
+
+/* 深色模式下提高绿色文字与深色背景的对比度 */
+.dark {
+    --vp-c-brand-1: #5fd47f;
+    --vp-c-brand-2: #86e29d;
+    --vp-c-brand-3: #298459;
+    --vp-c-brand-soft: rgba(61, 214, 140, 0.14);
 }

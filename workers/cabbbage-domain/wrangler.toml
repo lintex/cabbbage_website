@@ -1,0 +1,11 @@
+# cabbbage.ixxj.com 主域名入口：反向代理到 Cloudflare Pages 项目 cabbbage 的生产站点
+# 采用 Worker 自定义域名由 Cloudflare 自动管理 DNS 与证书（wrangler OAuth 无 DNS 编辑权限）
+name = "cabbbage-site"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+workers_dev = false
+
+routes = [
+  { pattern = "cabbbage.ixxj.com", custom_domain = true }
+]

@@ -1,9 +1,15 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 
 <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Cabbbage 开笔记 —— 一个又卷又菜的笔记 App" />
+  <meta name="theme-color" content="#167c16" />
   <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png" />
+  <link rel="icon" href="favicon/favicon.ico" />
   <link rel="manifest" href="favicon/site.webmanifest" />
   <title>Cabbbage 开笔记</title>
   <style>
@@ -41,7 +47,9 @@
       color: black;
     }
 
-    button {
+    .button {
+      display: inline-block;
+      box-sizing: border-box;
       background-color: #4CAF50;
       margin-top: 2vh;
       border: none;
@@ -50,34 +58,17 @@
       font-size: 3.5vmin;
       border-radius: 2.8vmin;
       width: 25vmin;
+      text-align: center;
       cursor: pointer;
     }
   </style>
 </head>
 
 <body>
-  <img src="cabbbage.png" />
+  <img src="cabbbage.png" alt="Cabbbage 开笔记图标" width="512" height="512" />
   <div>Cabbbage「开笔记」</div>
-  <span>最新版本：0.1.0.240611 <a href="https://lintex.notion.site/8c5fd0d6c0af48efa21f7970599425f5?pvs=4">更新内容</a></span>
-  <button type="button" onclick="window.location.href='https://www.123pan.com/s/fQ8gjv-r6fSh.html'">下 载</button>
-  <script>
-    const apiUrl = 'https://cabbbage.vercel.app/api/hello.js';
-    fetch(apiUrl)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Network response was not ok ' + response.statusText);
-        }
-        return response.json(); // 解析JSON格式的响应数据
-      })
-      .then(data => {
-        // 这里处理API返回的数据
-        console.log(data);
-      })
-      .catch(error => {
-        console.error('There has been a problem with your fetch operation:', error);
-      });
-  </script>
-
+  <span>最新版本：0.1.1 <a href="https://lintex.notion.site/8c5fd0d6c0af48efa21f7970599425f5?pvs=4" target="_blank" rel="noopener noreferrer">更新内容</a></span>
+  <a class="button" href="https://github.com/lintex/cabbbage/releases/latest" target="_blank" rel="noopener noreferrer">下 载</a>
 </body>
 
 </html>

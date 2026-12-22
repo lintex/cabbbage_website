@@ -5,9 +5,20 @@ export default defineConfig({
   title: "Cabbbage",
   titleTemplate: ':title | 开笔记', // 自定义标题后缀
   description: "一个又卷又菜的笔记App",
-  head: [['link', { rel: 'icon', href: '/favicon.ico' }], ['meta', { name: 'keywords', content: 'cabbbage,开笔记,笔记App,笔记软件' }]],
-
   lang: "zh-CN",
+  sitemap: {
+    hostname: 'https://cabbbage.ixxj.com'
+  },
+  head: [
+    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon/favicon-32x32.png' }],
+    ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon/favicon-16x16.png' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon/apple-touch-icon.png' }],
+    ['link', { rel: 'manifest', href: '/favicon/site.webmanifest' }],
+    ['meta', { name: 'theme-color', content: '#167c16' }],
+    ['meta', { name: 'keywords', content: 'cabbbage,开笔记,笔记App,笔记软件' }]
+  ],
+
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: '/logo.svg',
@@ -40,12 +51,8 @@ export default defineConfig({
     // sidebar 不显示时才会显示 footer
     footer: {
       message: '再菜也要用❤️卷',
-      copyright: 'Copyright © 2024 <a href=https://ixxj.com>l!ntex</a>'
+      copyright: 'Copyright © 2024 <a href="https://ixxj.com">l!ntex</a>'
     },
-
-    // lastUpdated: true,
-    // editLink: true,
-
 
     editLink: {
       pattern: 'https://github.com/lintex/cabbbage_website/edit/main/docs/:path',
