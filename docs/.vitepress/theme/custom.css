@@ -764,6 +764,33 @@ body {
   overflow-x: clip;
 }
 
+/* 首页底部留白区：大号淡色 Logo 底纹，柔和填补卡片与页脚之间的空档 */
+.Layout .VPContent.is-home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.Layout .VPContent.is-home::after {
+  content: "";
+  position: absolute;
+  bottom: -7%;
+  left: 50%;
+  z-index: -1;
+  width: clamp(300px, 34vw, 520px);
+  aspect-ratio: 1 / 1;
+  background: url("/logo.svg") center / contain no-repeat;
+  opacity: 0.09;
+  transform: translateX(-50%) rotate(-8deg);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.4s ease;
+}
+
+.dark .Layout .VPContent.is-home::after {
+  opacity: 0.13;
+}
+
 .Layout .VPHomeHero.VPHero {
   position: relative;
   margin-top: calc(var(--vp-nav-height) * -1);
@@ -1051,7 +1078,7 @@ body {
 .Layout .VPHomeFeatures {
   position: relative;
   z-index: 1;
-  padding: 16px 24px 88px;
+  padding: 16px 24px 44px;
 }
 
 .Layout .VPHomeFeatures .container {
@@ -1710,7 +1737,7 @@ body {
   }
 
   .Layout .VPHomeFeatures {
-    padding: 12px 20px 64px;
+    padding: 12px 20px 44px;
   }
 
   .Layout .VPHomeFeatures .items {
