@@ -37,7 +37,7 @@
   --c-orbit-soft: rgba(18, 32, 15, 0.1);
   --c-dot: rgba(18, 32, 15, 0.11);
   --c-hover: rgba(18, 32, 15, 0.06);
-  --c-watermark-line: rgba(24, 78, 24, 0.2);
+  --c-watermark-line: rgba(24, 78, 24, 0.13);
   --c-glow: rgba(216, 249, 151, 0.8);
   --c-glow-2: rgba(111, 191, 91, 0.2);
   --c-blob-1: #f0fccf;
@@ -100,7 +100,7 @@
   --c-orbit-soft: rgba(242, 247, 232, 0.12);
   --c-dot: rgba(242, 247, 232, 0.07);
   --c-hover: rgba(242, 247, 232, 0.08);
-  --c-watermark-line: rgba(190, 238, 150, 0.16);
+  --c-watermark-line: rgba(190, 238, 150, 0.11);
   --c-glow: rgba(93, 168, 58, 0.24);
   --c-glow-2: rgba(216, 249, 151, 0.06);
   --c-blob-1: #2e4f1e;
@@ -804,15 +804,15 @@ body {
 .Layout .VPContent.is-home::after {
   content: "";
   position: absolute;
-  bottom: -3%;
+  bottom: -4%;
   left: 50%;
   z-index: -1;
-  width: clamp(300px, 46vw, 680px);
+  width: clamp(300px, 58vw, 880px);
   aspect-ratio: 1 / 1;
   background-color: var(--c-watermark-line);
   -webkit-mask: url("/logo-lines.svg") center / contain no-repeat;
   mask: url("/logo-lines.svg") center / contain no-repeat;
-  transform: translateX(-50%) rotate(-8deg);
+  transform: translateX(-50%) rotate(-12deg);
   pointer-events: none;
   user-select: none;
 }
