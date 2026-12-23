@@ -37,6 +37,7 @@
   --c-orbit-soft: rgba(18, 32, 15, 0.1);
   --c-dot: rgba(18, 32, 15, 0.11);
   --c-hover: rgba(18, 32, 15, 0.06);
+  --c-watermark-line: rgba(24, 78, 24, 0.2);
   --c-glow: rgba(216, 249, 151, 0.8);
   --c-glow-2: rgba(111, 191, 91, 0.2);
   --c-blob-1: #f0fccf;
@@ -99,6 +100,7 @@
   --c-orbit-soft: rgba(242, 247, 232, 0.12);
   --c-dot: rgba(242, 247, 232, 0.07);
   --c-hover: rgba(242, 247, 232, 0.08);
+  --c-watermark-line: rgba(190, 238, 150, 0.16);
   --c-glow: rgba(93, 168, 58, 0.24);
   --c-glow-2: rgba(216, 249, 151, 0.06);
   --c-blob-1: #2e4f1e;
@@ -791,7 +793,8 @@ body {
   overflow-x: clip;
 }
 
-/* 首页底部留白区：大号淡色 Logo 底纹，柔和填补卡片与页脚之间的空档 */
+/* 首页底部留白区：按 Logo 线条轮廓重绘的淡色虚线底纹（线稿 SVG 作遮罩，颜色随主题变化），
+   像手稿纸上一笔笔描出的白菜线稿，柔和填补卡片与页脚之间的空档 */
 .Layout .VPContent.is-home {
   position: relative;
   isolation: isolate;
@@ -801,21 +804,24 @@ body {
 .Layout .VPContent.is-home::after {
   content: "";
   position: absolute;
-  bottom: -7%;
+  bottom: -3%;
   left: 50%;
   z-index: -1;
-  width: clamp(300px, 34vw, 520px);
+  width: clamp(300px, 46vw, 680px);
   aspect-ratio: 1 / 1;
-  background: url("/logo.svg") center / contain no-repeat;
-  opacity: 0.09;
+  background-color: var(--c-watermark-line);
+  -webkit-mask: url("/logo-lines.svg") center / contain no-repeat;
+  mask: url("/logo-lines.svg") center / contain no-repeat;
   transform: translateX(-50%) rotate(-8deg);
   pointer-events: none;
   user-select: none;
-  transition: opacity 0.4s ease;
 }
 
-.dark .Layout .VPContent.is-home::after {
-  opacity: 0.13;
+/* 不支持 mask 的旧浏览器直接隐藏底纹，避免退化成一块半透明色块 */
+@supports not ((mask: url("/logo-lines.svg")) or (-webkit-mask: url("/logo-lines.svg"))) {
+  .Layout .VPContent.is-home::after {
+    display: none;
+  }
 }
 
 .Layout .VPHomeHero.VPHero {
