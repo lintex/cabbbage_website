@@ -263,6 +263,13 @@ body {
   display: none;
 }
 
+/* 顶栏的 1px 底边线统一交给 .VPNavBar 的 border-bottom 绘制：
+   - content-body 默认自带背景，会盖住中间一段底线（只剩左右两截悬空的线）
+   - 标题区默认自带底边线，会与底线叠加成深浅不一的双线 */
+.Layout .VPNavBar .content-body {
+  background-color: transparent !important;
+}
+
 .Layout .VPNavBar:not(.has-sidebar) .container {
   max-width: 1180px;
 }
@@ -272,6 +279,7 @@ body {
   font-size: 1.2rem;
   font-weight: 900;
   letter-spacing: -0.02em;
+  border-bottom-color: transparent !important;
   color: var(--c-ink);
 }
 
@@ -424,12 +432,31 @@ body {
   color: var(--c-link);
 }
 
+/* 960–1279px：局部导航只占右侧内容区，底边横线从侧栏竖线处起笔，
+   不再横穿左侧栏形成「十字」，与竖向虚线交成干净的 T 形 */
+@media (min-width: 960px) and (max-width: 1279px) {
+  .Layout .VPLocalNav.has-sidebar {
+    margin-left: var(--vp-sidebar-width);
+    padding-left: 0;
+    width: calc(100% - var(--vp-sidebar-width));
+  }
+}
+
 /* --------------------------------------------------------------------------
    5. 侧边导航
    -------------------------------------------------------------------------- */
+/* 移动端抽屉：不透明纸色底 + 细实线收边，避免透明侧栏透出正文 */
 .Layout .VPSidebar {
-  background: transparent;
-  border-right: 1px dashed var(--c-line-strong);
+  background: var(--c-paper);
+  border-right: 1px solid var(--c-line);
+}
+
+/* 桌面端：侧栏常驻且背景透明，用竖向虚线与内容区分隔 */
+@media (min-width: 960px) {
+  .Layout .VPSidebar {
+    background: transparent;
+    border-right: 1px dashed var(--c-line-strong);
+  }
 }
 
 .Layout .VPSidebar .nav {
