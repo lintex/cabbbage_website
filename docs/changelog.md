@@ -5,6 +5,12 @@ pageClass: page-changelog
 # 更新日志
 [实时更新内容»](https://lintex.notion.site/8c5fd0d6c0af48efa21f7970599425f5?pvs=4)
 
+## 26.1223.1958
+- 新增可选的云端同步与账号体系（Cloudflare Workers + D1，支持注册/登录/登出与增量同步，本地优先、断网可用）
+- 修复日记日期选择，按时间顺序展示当天记录，优化日记页设计
+- 尺子按真实物理 DPI 校准厘米刻度，并支持手动微调
+- 安装包见 [GitHub Releases v26.1223.1958](https://github.com/lintex/cabbbage/releases/tag/v26.1223.1958)
+
 ## 26.1223.1521
 - 版本号规则统一为「两位年份.月日.时分」（如 `26.1223.1521`），后续版本均按此格式生成
 - 关于页版本号展示适配新格式，不再重复追加构建号
