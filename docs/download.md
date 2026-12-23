@@ -1,3 +1,7 @@
+---
+pageClass: page-download
+---
+
 # 下载地址
 开笔记现在还处于开发阶段，各方面功能还在完善中，暂时只提供 Android 版下载。
 

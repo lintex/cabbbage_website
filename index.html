@@ -13,62 +13,978 @@
   <link rel="manifest" href="favicon/site.webmanifest" />
   <title>Cabbbage 开笔记</title>
   <style>
+    /* ============ 设计变量 ============ */
+    :root {
+      color-scheme: light;
+
+      /* 纸张与墨色 */
+      --paper: #f5f5ec;
+      --ink: #12200f;
+      --ink-2: #2f4229;
+      --surface: #fffdf5;
+
+      /* 品牌色：直接取自白菜插画 */
+      --green: #167c16;
+      --link: #146f14;
+      --lime: #d8f997;
+      --marker: #d8f997;
+      --btn-shadow: #c3ec7d;
+      --focus: #167c16;
+
+      /* 线条与纹理 */
+      --line-strong: rgba(18, 32, 15, 0.16);
+      --dot: rgba(18, 32, 15, 0.11);
+      --orbit: rgba(18, 32, 15, 0.28);
+      --orbit-soft: rgba(18, 32, 15, 0.1);
+
+      /* 视觉舞台 */
+      --blob-1: #f0fccf;
+      --blob-2: #c9f184;
+      --blob-3: #96d65a;
+      --glow-a: rgba(216, 249, 151, 0.85);
+      --glow-b: rgba(111, 191, 91, 0.22);
+
+      /* Logo 投影（透明底，无贴纸圆框） */
+      --logo-filter: drop-shadow(0 18px 22px rgba(18, 32, 15, 0.28)) drop-shadow(0 4px 6px rgba(18, 32, 15, 0.12));
+
+      /* 主按钮 */
+      --btn-bg: #12200f;
+      --btn-bg-hover: #167c16;
+      --btn-fg: #d8f997;
+      --btn-icon-bg: #d8f997;
+      --btn-icon-bg-hover: #edffc4;
+      --btn-icon-fg: #12200f;
+
+      /* 字体栈 */
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+        "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-display: "Arial Rounded MT Bold", "SF Pro Rounded", ui-rounded, "Avenir Next",
+        "Futura", "Century Gothic", var(--font-sans);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+
+        --paper: #0d170c;
+        --ink: #f2f7e8;
+        --ink-2: #d2dfc9;
+        --surface: #172514;
+
+        --green: #8be073;
+        --link: #9be37f;
+        --lime: #d8f997;
+        --marker: #2c5c1f;
+        --btn-shadow: #2f5a22;
+        --focus: #d8f997;
+
+        --line-strong: rgba(242, 247, 232, 0.18);
+        --dot: rgba(242, 247, 232, 0.07);
+        --orbit: rgba(216, 249, 151, 0.4);
+        --orbit-soft: rgba(242, 247, 232, 0.12);
+
+        --blob-1: #2e4f1e;
+        --blob-2: #3f7a29;
+        --blob-3: #1d3714;
+        --glow-a: rgba(93, 168, 58, 0.26);
+        --glow-b: rgba(216, 249, 151, 0.07);
+
+        --logo-filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
+
+        --btn-bg: #d8f997;
+        --btn-bg-hover: #eaffb7;
+        --btn-fg: #12200f;
+        --btn-icon-bg: #12200f;
+        --btn-icon-bg-hover: #0b1608;
+        --btn-icon-fg: #d8f997;
+      }
+    }
+
+    /* ============ 基础重置 ============ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
     html {
       height: 100%;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
     }
 
     body {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 100%;
-      margin: -5vh auto 0 auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.4s ease, color 0.4s ease;
     }
 
     img {
-      width: 20vmin;
-    }
-
-    div {
-      font-size: 5.6vmin;
-      margin-top: 3.5vh
-    }
-
-    span {
       display: block;
-      margin-top: 2vh;
-      font-size: 2.8vmin;
+      max-width: 100%;
+      height: auto;
     }
 
-    a {
+    ::selection {
+      background: var(--lime);
+      color: #12200f;
+    }
+
+    /* ============ 背景层 ============ */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .backdrop__dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--dot) 1.1px, transparent 1.3px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 44%, #000 12%, transparent 78%);
+      mask-image: radial-gradient(ellipse 78% 72% at 50% 44%, #000 12%, transparent 78%);
+    }
+
+    .backdrop__glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+    }
+
+    .backdrop__glow--a {
+      top: -20vmax;
+      left: -16vmax;
+      width: 54vmax;
+      height: 54vmax;
+      background: radial-gradient(circle, var(--glow-a), transparent 66%);
+    }
+
+    .backdrop__glow--b {
+      right: -18vmax;
+      bottom: -22vmax;
+      width: 46vmax;
+      height: 46vmax;
+      background: radial-gradient(circle, var(--glow-b), transparent 66%);
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+    }
+
+    /* ============ 主舞台 ============ */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1328px;
+      padding: clamp(28px, 6svh, 64px) clamp(20px, 5vw, 64px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+      align-items: center;
+      gap: clamp(20px, 4vw, 64px);
+    }
+
+    /* ============ 左侧：白菜贴纸舞台 ============ */
+    .visual {
+      --px: 0;
+      --py: 0;
+      width: min(100%, 560px);
+      margin-inline: auto;
+      transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 10px), 0);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .visual__scene {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    /* 有机色块 */
+    .blob {
+      position: absolute;
+      inset: 6%;
+      border-radius: 56% 44% 52% 48% / 48% 54% 46% 52%;
+      background: radial-gradient(120% 120% at 30% 25%, var(--blob-1) 0%, var(--blob-2) 52%, var(--blob-3) 100%);
+      box-shadow: inset -22px -26px 60px rgba(18, 32, 15, 0.1), 0 36px 70px -36px rgba(74, 140, 40, 0.55);
+      transition: background 0.4s ease;
+    }
+
+    /* 轨道环 */
+    .orbit {
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .orbit--outer {
+      inset: 0;
+      border: 1.5px dashed var(--orbit);
+    }
+
+    .orbit--outer::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2.5px solid var(--paper);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .orbit--inner {
+      inset: 11%;
+      border: 1.5px solid var(--orbit-soft);
+    }
+
+    /* Logo：透明底直接悬浮在色块上 */
+    .sticker {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 68%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .sticker img {
+      width: 100%;
+      height: auto;
+      transform: rotate(-6deg);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: var(--logo-filter);
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .sticker:hover img {
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    /* 星光点缀 */
+    .spark {
+      position: absolute;
+      z-index: 3;
+      fill: currentColor;
+      pointer-events: none;
+    }
+
+    .spark--a {
+      top: 5%;
+      right: 3%;
+      width: 36px;
+      color: var(--green);
+      transition: color 0.4s ease;
+    }
+
+    .spark--b {
+      bottom: 11%;
+      left: 1%;
+      width: 20px;
+      color: var(--ink);
+      opacity: 0.8;
+      transition: color 0.4s ease;
+    }
+
+    /* ============ 右侧：文案与操作 ============ */
+    .copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(16px, 2.4svh, 24px);
+      min-width: 0;
+    }
+
+    .title {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(4px, 0.8vw, 10px);
+      margin: 0;
+      font-weight: 900;
+    }
+
+    .title__brand {
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 7.6vw, 6.6rem);
+      font-weight: 900;
+      line-height: 0.86;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    .title__cn {
+      position: relative;
+      z-index: 0;
+      display: inline-block;
+      padding: 0 0.05em;
+      margin-right: -0.05em;
+      font-size: clamp(1.8rem, 3.7vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      transition: color 0.4s ease;
+    }
+
+    .title__cn::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 0.02em;
+      right: 0.02em;
+      bottom: 0.09em;
+      height: 0.42em;
+      border-radius: 0.16em;
+      background: var(--marker);
+      transform: rotate(-1.2deg);
+      transition: background-color 0.4s ease;
+    }
+
+    .title__cn .bracket {
+      color: var(--green);
+      font-weight: 700;
+      transition: color 0.4s ease;
+    }
+
+    /* 版本信息行 */
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 38px;
+      padding: 0 16px 0 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(18, 32, 15, 0.04);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink-2);
+      white-space: nowrap;
+      transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .badge__dot {
+      position: relative;
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      transition: background-color 0.4s ease;
+    }
+
+    .badge__dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 1.5px solid var(--green);
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+
+    .badge__ver {
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.4s ease;
+    }
+
+    .meta__link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 38px;
+      padding: 0 6px;
+      border-radius: 8px;
+      color: var(--link);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       text-decoration: none;
-      color: black;
+      transition: color 0.3s ease;
+    }
+
+    .meta__link::after {
+      content: "";
+      position: absolute;
+      right: 6px;
+      bottom: 5px;
+      left: 6px;
+      height: 1.5px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.35;
+      transform: scaleX(0.35);
+      transform-origin: left center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .meta__link svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meta__link:hover::after,
+    .meta__link:focus-visible::after {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .meta__link:hover svg,
+    .meta__link:focus-visible svg {
+      transform: translate(2px, -2px);
+    }
+
+    .meta__link:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* 下载按钮 */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: clamp(2px, 0.8svh, 8px);
     }
 
     .button {
-      display: inline-block;
-      box-sizing: border-box;
-      background-color: #4CAF50;
-      margin-top: 2vh;
-      border: none;
-      color: white;
-      padding: 1.8vmin;
-      font-size: 3.5vmin;
-      border-radius: 2.8vmin;
-      width: 25vmin;
-      text-align: center;
-      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      min-height: 62px;
+      padding: 8px 36px 8px 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-family: var(--font-sans);
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+      text-decoration: none;
+      box-shadow: 5px 5px 0 0 var(--btn-shadow), 0 18px 30px -18px rgba(18, 32, 15, 0.45);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.28s ease, color 0.28s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .button::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 45%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+      transform: translateX(-170%) skewX(-18deg);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .button:hover {
+      background: var(--btn-bg-hover);
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 0 var(--btn-shadow), 0 24px 34px -18px rgba(18, 32, 15, 0.4);
+    }
+
+    .button:hover::before {
+      transform: translateX(330%) skewX(-18deg);
+    }
+
+    .button:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 0 var(--btn-shadow), 0 8px 14px -10px rgba(18, 32, 15, 0.4);
+      transition-duration: 0.08s;
+    }
+
+    .button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 4px;
+    }
+
+    .button__icon {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--btn-icon-bg);
+      color: var(--btn-icon-fg);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
+    }
+
+    .button__icon svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .button:hover .button__icon {
+      background: var(--btn-icon-bg-hover);
+      transform: translateY(2px) scale(1.05);
+    }
+
+    .button__label {
+      position: relative;
+      z-index: 1;
+      padding-top: 1px;
+      letter-spacing: 0.32em;
+      margin-right: -0.32em;
+      white-space: nowrap;
+    }
+
+    /* ============ 动效 ============ */
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes sceneIn {
+      from {
+        opacity: 0;
+        transform: scale(0.88) rotate(-5deg);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes bob {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-9px) rotate(1.2deg);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes morph {
+      0% {
+        border-radius: 56% 44% 52% 48% / 48% 54% 46% 52%;
+        transform: rotate(0deg) scale(1);
+      }
+
+      50% {
+        border-radius: 46% 54% 44% 56% / 54% 46% 56% 44%;
+        transform: rotate(3deg) scale(1.03);
+      }
+
+      100% {
+        border-radius: 52% 48% 58% 42% / 46% 52% 48% 54%;
+        transform: rotate(-2deg) scale(0.99);
+      }
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 0.35;
+        transform: scale(0.82) rotate(0deg);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.08) rotate(18deg);
+      }
+    }
+
+    @keyframes ping {
+
+      0% {
+        opacity: 0.6;
+        transform: scale(0.6);
+      }
+
+      70%,
+      100% {
+        opacity: 0;
+        transform: scale(1.9);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .visual__scene {
+        animation: sceneIn 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .copy>* {
+        animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .copy>*:nth-child(1) {
+        animation-delay: 0.12s;
+      }
+
+      .copy>*:nth-child(2) {
+        animation-delay: 0.24s;
+      }
+
+      .copy>*:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+
+      .blob {
+        animation: morph 16s ease-in-out infinite alternate;
+      }
+
+      .orbit--outer {
+        animation: spin 90s linear infinite;
+      }
+
+      .sticker {
+        animation: bob 7s ease-in-out infinite;
+      }
+
+      .spark--a {
+        animation: twinkle 3.8s ease-in-out infinite;
+      }
+
+      .spark--b {
+        animation: twinkle 4.8s 0.9s ease-in-out infinite;
+      }
+
+      .badge__dot::after {
+        animation: ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .visual {
+        transform: none !important;
+      }
+
+      .button:hover,
+      .button:active {
+        transform: none;
+      }
+
+      .button:hover .button__icon {
+        transform: none;
+      }
+
+      .sticker:hover img {
+        transform: rotate(-6deg);
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ============ 响应式：平板与手机 ============ */
+    @media (max-width: 900px) {
+      .stage {
+        padding: clamp(24px, 5svh, 44px) 20px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: clamp(14px, 3.2svh, 26px);
+        justify-items: center;
+        text-align: center;
+      }
+
+      .visual {
+        width: min(66vw, 300px);
+      }
+
+      .copy {
+        align-items: center;
+        gap: clamp(14px, 2.2svh, 20px);
+      }
+
+      .title {
+        align-items: center;
+        gap: 2px;
+      }
+
+      .title__brand {
+        font-size: clamp(2.9rem, 13.5vw, 4.2rem);
+      }
+
+      .title__cn {
+        font-size: clamp(1.6rem, 7vw, 2.2rem);
+      }
+
+      .meta {
+        justify-content: center;
+      }
+
+      .actions {
+        justify-content: center;
+        margin-top: 2px;
+      }
+
+      .button {
+        justify-content: center;
+        width: min(100%, 292px);
+        min-height: 60px;
+        padding-right: 20px;
+      }
+
+      .button__label {
+        margin-right: 0;
+        padding-left: 0.32em;
+      }
+
+      .button__icon {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    /* 超窄屏 */
+    @media (max-width: 360px) {
+      .badge {
+        padding: 0 12px 0 10px;
+        font-size: 0.86rem;
+      }
+
+      .meta {
+        gap: 8px 8px;
+      }
+
+      .meta__link {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* 手机横屏 / 矮视口：回到左右结构 */
+    @media (max-width: 900px) and (orientation: landscape) and (max-height: 540px) {
+      .stage {
+        padding: 16px 20px;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: clamp(16px, 4vw, 40px);
+        justify-items: stretch;
+        text-align: left;
+      }
+
+      .visual {
+        width: min(52svh, 230px);
+        justify-self: center;
+      }
+
+      .copy {
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .title {
+        align-items: flex-start;
+      }
+
+      .title__brand {
+        font-size: clamp(2.1rem, 8svh, 3rem);
+      }
+
+      .title__cn {
+        font-size: clamp(1.2rem, 4.8svh, 1.7rem);
+      }
+
+      .meta {
+        justify-content: flex-start;
+      }
+
+      .actions {
+        justify-content: flex-start;
+        margin-top: 0;
+      }
+
+      .button {
+        width: auto;
+        min-height: 52px;
+        padding: 6px 28px 6px 7px;
+        gap: 12px;
+      }
+
+      .button__icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      .button__label {
+        margin-right: -0.28em;
+        padding-left: 0;
+        letter-spacing: 0.28em;
+      }
     }
   </style>
 </head>
 
 <body>
-  <img src="cabbbage.png" alt="Cabbbage 开笔记图标" width="512" height="512" />
-  <div>Cabbbage「开笔记」</div>
-  <span>最新版本：0.1.1 <a href="https://lintex.notion.site/8c5fd0d6c0af48efa21f7970599425f5?pvs=4" target="_blank" rel="noopener noreferrer">更新内容</a></span>
-  <a class="button" href="https://github.com/lintex/cabbbage/releases/latest" target="_blank" rel="noopener noreferrer">下 载</a>
+  <div class="backdrop" aria-hidden="true">
+    <span class="backdrop__glow backdrop__glow--a"></span>
+    <span class="backdrop__glow backdrop__glow--b"></span>
+    <span class="backdrop__dots"></span>
+  </div>
+
+  <main class="stage">
+    <section class="hero" aria-labelledby="app-title">
+      <div class="visual">
+        <div class="visual__scene">
+          <span class="blob" aria-hidden="true"></span>
+          <span class="orbit orbit--outer" aria-hidden="true"></span>
+          <span class="orbit orbit--inner" aria-hidden="true"></span>
+          <div class="sticker">
+            <img src="cabbbage.png" alt="Cabbbage 开笔记图标" width="512" height="512" />
+          </div>
+          <svg class="spark spark--a" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0c.9 7.4 4.6 11.1 12 12-7.4.9-11.1 4.6-12 12-.9-7.4-4.6-11.1-12-12C7.4 11.1 11.1 7.4 12 0Z" />
+          </svg>
+          <svg class="spark spark--b" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0c.9 7.4 4.6 11.1 12 12-7.4.9-11.1 4.6-12 12-.9-7.4-4.6-11.1-12-12C7.4 11.1 11.1 7.4 12 0Z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="copy">
+        <h1 class="title" id="app-title">
+          <span class="title__brand">Cabbbage</span>
+          <span class="title__cn"><span class="bracket">「</span>开笔记<span class="bracket">」</span></span>
+        </h1>
+
+        <p class="meta">
+          <span class="badge">
+            <span class="badge__dot" aria-hidden="true"></span>
+            <span class="badge__text">最新版本：<span class="badge__ver">0.1.1</span></span>
+          </span>
+          <a class="meta__link" href="https://lintex.notion.site/8c5fd0d6c0af48efa21f7970599425f5?pvs=4" target="_blank" rel="noopener noreferrer">
+            更新内容
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 11.5 11.5 4.5" />
+              <path d="M6 4.5h5.5V10" />
+            </svg>
+          </a>
+        </p>
+
+        <div class="actions">
+          <a class="button" href="https://github.com/lintex/cabbbage/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span class="button__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v11" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 19h14" />
+              </svg>
+            </span>
+            <span class="button__label">下载</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var visual = document.querySelector('.visual');
+      if (!visual || !window.matchMedia) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (reduce.matches || !fine.matches) return;
+
+      var raf = 0;
+      var tx = 0;
+      var ty = 0;
+
+      function apply() {
+        raf = 0;
+        visual.style.setProperty('--px', tx.toFixed(3));
+        visual.style.setProperty('--py', ty.toFixed(3));
+      }
+
+      function schedule() {
+        if (!raf) raf = requestAnimationFrame(apply);
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        tx = (e.clientX / window.innerWidth) * 2 - 1;
+        ty = (e.clientY / window.innerHeight) * 2 - 1;
+        schedule();
+      }, { passive: true });
+
+      document.documentElement.addEventListener('pointerleave', function () {
+        tx = 0;
+        ty = 0;
+        schedule();
+      });
+    })();
+  </script>
 </body>
 
 </html>
